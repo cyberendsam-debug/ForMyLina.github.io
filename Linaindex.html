@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>To My Lina — A Birthday We Share</title>
+  <style>
+    :root{
+      --bg1:#0a0610; --bg2:#160b18; --rose:#ff6b9a; --pink:#ff4d88; --gold:#ffd166; --soft:#ffe6f2;
+      --glass:rgba(255,255,255,.08); --glass2:rgba(255,255,255,.12);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-serif, Georgia, 'Times New Roman', serif; color:#fff;
+      background: radial-gradient(1000px 600px at 50% 10%, #1a0e1f 0%, #0a0610 55%, #000 100%);
+      overflow:hidden; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    }
+
+    /* ===== Layout ===== */
+    .stage{position:relative; width:100%; height:100%; display:grid; place-items:center}
+    .hint{margin-top:8px; color:#ffe6f2; opacity:.9; font-size:clamp(14px,1.6vw,18px)}
+
+    /* ===== Cake scene ===== */
+    .cakeScene{display:flex; flex-direction:column; align-items:center; gap:.5rem}
+    svg{width:min(760px,92vw); height:auto; filter: drop-shadow(0 14px 40px rgba(255,77,136,.35));}
+    .flame{transform-origin:center; animation:flicker .14s infinite alternate ease-in-out}
+    @keyframes flicker{from{transform:scaleY(1)} to{transform:scaleY(.86)}}
+    .smoke{opacity:0}
+    .smoke.show{animation:puff 1.2s ease-out forwards}
+    @keyframes puff{0%{opacity:0; transform:translateY(0) scale(.9)} 35%{opacity:.9} 100%{opacity:0; transform:translateY(-38px) scale(1.2)}}
+
+    /* ===== Messages UI ===== */
+    .deck{position:absolute; inset:8vh 0 12vh 0; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none}
+    .card{max-width:min(1100px,88vw); padding:28px 26px; background:var(--glass); border:1px solid var(--glass2); border-radius:18px; box-shadow:0 10px 40px rgba(0,0,0,.35);
+      font-size:clamp(18px,2.3vw,30px); line-height:1.55; letter-spacing:.2px; transform:translateY(8px); opacity:0}
+    .card.show{animation:fadeIn .7s ease forwards}
+    @keyframes fadeIn{to{opacity:1; transform:translateY(0)}}
+
+    .controls{position:absolute; inset:auto 0 24px 0; display:flex; gap:10px; justify-content:center; pointer-events:auto}
+    .btn{background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.2); padding:10px 16px; border-radius:12px; cursor:pointer; font-weight:700}
+    .btn:active{transform:translateY(1px)}
+    .progress{position:absolute; top:18px; left:50%; transform:translateX(-50%); font-size:14px; color:#fbd3e4; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); padding:6px 10px; border-radius:999px}
+
+    /* ===== Finale ===== */
+    .final{position:absolute; inset:0; display:grid; place-items:center; opacity:0}
+    .final h1{margin:0; font-size:clamp(38px,6vw,88px); color:var(--rose); text-align:center; text-shadow:0 0 26px rgba(255,77,136,.55)}
+    .final .hearts{margin-top:10px; font-size:clamp(20px,3vw,34px); letter-spacing:10px; opacity:.95; animation:pulse 1.7s ease-in-out infinite}
+    @keyframes pulse{0%{transform:scale(1)} 50%{transform:scale(1.06)} 100%{transform:scale(1)}}
+
+    /* ===== Mood backgrounds over time ===== */
+    .mood-soft{background: radial-gradient(1000px 600px at 50% 10%, #2b1122 0%, #120816 60%, #000 100%)}
+    .mood-warm{background: radial-gradient(1000px 600px at 50% 10%, #3e1226 0%, #170814 60%, #000 100%)}
+    .mood-ember{background: radial-gradient(1000px 600px at 50% 10%, #471024 0%, #150612 60%, #000 100%)}
+    .mood-gold{background: radial-gradient(1000px 600px at 50% 10%, #35110e 0%, #0d0707 60%, #000 100%)}
+
+    /* Confetti canvas */
+    #confetti{position:fixed; inset:0; pointer-events:none}
+
+    /* Safety start button */
+    .startBtn{position:fixed; right:12px; bottom:12px; background:var(--pink); color:#fff; border:none; border-radius:12px; padding:10px 14px; font-weight:700; box-shadow:0 10px 30px rgba(255,77,136,.35); cursor:pointer}
+  </style>
+</head>
+<body class="mood-soft">
+  <canvas id="confetti"></canvas>
+  <div class="stage" id="stage">
+
+    <!-- CAKE SCENE -->
+    <div class="cakeScene" id="cakeScene" aria-live="polite">
+      <svg viewBox="0 0 800 520" aria-label="Birthday cake with candles">
+        <!-- plate -->
+        <ellipse cx="400" cy="440" rx="260" ry="26" fill="#140a12"/>
+        <ellipse cx="400" cy="444" rx="300" ry="16" fill="#0b060c" opacity=".6"/>
+
+        <!-- cake base -->
+        <rect x="210" y="280" width="380" height="130" rx="22" fill="#3b1526"/>
+        <rect x="222" y="292" width="356" height="106" rx="18" fill="#5a2036"/>
+        <!-- frosting drips -->
+        <path d="M222 292 h356 v48 q-20 20-40 0 t-40 0 t-40 0 t-40 0 t-40 0 t-40 0 t-40 0 t-40 0 v-48z" fill="#ffb3cc"/>
+        <!-- top layer -->
+        <rect x="260" y="232" width="280" height="70" rx="18" fill="#6e2741"/>
+        <rect x="270" y="242" width="260" height="52" rx="14" fill="#8a2f4f"/>
+
+        <!-- Candles will be injected here -->
+        <g id="candleRow"></g>
+
+        <!-- sprinkles -->
+        <g opacity=".7">
+          <circle cx="260" cy="330" r="3" fill="#ffd54d"/>
+          <circle cx="300" cy="320" r="3" fill="#9ad8ff"/>
+          <circle cx="360" cy="335" r="3" fill="#ff8aa6"/>
+          <circle cx="430" cy="325" r="3" fill="#ffd54d"/>
+          <circle cx="500" cy="338" r="3" fill="#9ad8ff"/>
+        </g>
+
+        <!-- tiny 26 note -->
+        <text id="tiny26" x="545" y="220" fill="#ffe6f2" font-size="14" text-anchor="middle" opacity=".9">26 (almost)</text>
+      </svg>
+      <div class="hint">Make a wish, Lina… then <strong>blow</strong> on your mic or <strong>tap</strong> the cake 🌬️</div>
+    </div>
+
+    <!-- MESSAGE DECK (click-through) -->
+    <div class="deck" id="deck" aria-live="polite">
+      <div class="progress" id="progress">1 / 1</div>
+      <div class="card" id="card"></div>
+      <div class="controls">
+        <button class="btn" id="prev">◀︎ Back</button>
+        <button class="btn" id="next">Next ▶︎</button>
+      </div>
+    </div>
+
+    <!-- FINALE -->
+    <div class="final" id="final">
+      <div>
+        <h1>I WOLF YOU My Sidi Yakoub Lina</h1>
+        <div class="hearts">❤ ❤ ❤</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Your song file must sit next to this HTML and be named song.mp3 -->
+  <audio id="music" preload="auto" src="song.mp3"></audio>
+  <button class="startBtn" id="startBtn" title="Use if mic/autoplay is blocked">Start</button>
+
+  <script>
+    // ===== Confetti =====
+    const confetti = document.getElementById('confetti');
+    const cx = confetti.getContext('2d');
+    function resize(){ confetti.width=innerWidth; confetti.height=innerHeight }
+    resize(); addEventListener('resize', resize);
+    let bits=[]; function burst(n=280){
+      for(let i=0;i<n;i++) bits.push({x:Math.random()*innerWidth, y:-20-Math.random()*innerHeight*.5, r:2+Math.random()*4, vx:(Math.random()-.5)*2.2, vy:1+Math.random()*3.4, a:Math.random()*Math.PI});
+    }
+    function confLoop(){ cx.clearRect(0,0,confetti.width,confetti.height);
+      for(const p of bits){ cx.save(); cx.translate(p.x,p.y); cx.rotate(p.a); cx.fillStyle=`hsl(${(p.x/innerWidth)*360},100%,70%)`; cx.fillRect(-p.r,-p.r,p.r*2,p.r*2); cx.restore(); p.x+=p.vx; p.y+=p.vy; p.vy+=.02; if(p.y>innerHeight+40) p.y=-20; }
+      requestAnimationFrame(confLoop);
+    } confLoop();
+
+    // ===== DOM =====
+    const body=document.body;
+    const cakeScene=document.getElementById('cakeScene');
+    const deck=document.getElementById('deck');
+    const card=document.getElementById('card');
+    const progress=document.getElementById('progress');
+    const prevBtn=document.getElementById('prev');
+    const nextBtn=document.getElementById('next');
+    const finalScene=document.getElementById('final');
+    const music=document.getElementById('music');
+    const startBtn=document.getElementById('startBtn');
+
+    // ===== Build 25 candles + tiny =====
+    const row=document.getElementById('candleRow');
+    const CANDLES=25; // 25 years
+    for(let i=0;i<CANDLES;i++){
+      const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+      const x=280 + (i-(CANDLES-1)/2)*18; // spread across top layer
+      g.setAttribute('transform',`translate(${x},0)`);
+      const bodyRect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      bodyRect.setAttribute('x','-6'); bodyRect.setAttribute('y','190'); bodyRect.setAttribute('width','12'); bodyRect.setAttribute('height','60'); bodyRect.setAttribute('rx','5'); bodyRect.setAttribute('fill','#ffe0ec');
+      const topCircle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      topCircle.setAttribute('cx','0'); topCircle.setAttribute('cy','188'); topCircle.setAttribute('r','6'); topCircle.setAttribute('fill','#fff2f7');
+      const flame1=document.createElementNS('http://www.w3.org/2000/svg','ellipse'); flame1.setAttribute('class','flame'); flame1.setAttribute('cx','0'); flame1.setAttribute('cy','174'); flame1.setAttribute('rx','5'); flame1.setAttribute('ry','10'); flame1.setAttribute('fill','#ffd54d');
+      const flame2=document.createElementNS('http://www.w3.org/2000/svg','ellipse'); flame2.setAttribute('class','flame'); flame2.setAttribute('cx','0'); flame2.setAttribute('cy','174'); flame2.setAttribute('rx','3'); flame2.setAttribute('ry','6'); flame2.setAttribute('fill','#fff8b5');
+      const smoke=document.createElementNS('http://www.w3.org/2000/svg','circle'); smoke.setAttribute('class','smoke'); smoke.setAttribute('cx','0'); smoke.setAttribute('cy','174'); smoke.setAttribute('r','3'); smoke.setAttribute('fill','#d9d9d9');
+      g.appendChild(bodyRect); g.appendChild(topCircle); g.appendChild(flame1); g.appendChild(flame2); g.appendChild(smoke);
+      row.appendChild(g);
+    }
+    // tiny candle accent (for the almost 26)
+    // already labeled text on SVG (id=tiny26)
+
+    // ===== Messages (click-through) =====
+    const slides=[
+      // Opening — soft
+      "Happy Birthday, habibti Lina. Today I give you my wish.",
+      "Somehow, in this wild universe, I found you — and everything made sense.",
+      "Home is not bricks and walls… home is your voice in my ear.",
+      "You and I — one soul, two bodies. إحنا روح واحدة بجسدين.",
+      "إنتِ عمري يا لينا — you are my life, Lina.",
+
+      // Playful
+      "I want lazy mornings with you — messy hair, sleepy kisses, coffee that tastes like us.",
+      "We’ll dance in our kitchen and laugh until distance forgets our names.",
+      "One day, our little Rose will run between our legs shouting ‘mama!’ and we’ll melt.",
+      "We’ll be the kind of parents who still kiss in the hallway and giggle about it.",
+
+      // Deep — challenges
+      "It’s hard. Different worlds. Different faiths. Miles and secrets.",
+      "Sometimes it aches so much I can’t breathe without you.",
+      "But listen: love like ours is stubborn — it keeps choosing.",
+      "We don’t know how. We don’t know when. But we will find a way.",
+      "Even if the world looks away, we will still exist — for each other.",
+      "أنا معكِ… على طول — I am with you, always.",
+
+      // Spicy but classy
+      "By day you’re my gentle princess… and at night the spark that undoes me.",
+      "I crave your kisses, your hands, the way your breath says ‘yes’.",
+      "Be bold with me, tease me, take me — then let me hold you safe.",
+      "I’ll worship your softness and set your fire free — always with love.",
+
+      // Resolution — forever
+      "Breathe, habibti. Put your head on my chest — hear how it beats your name.",
+      "We’ll build a life. Not bricks — but moments. Not walls — but warmth.",
+      "We will be a family. You, me, and Rose — our little world.",
+      "Whatever it takes… I choose you. In every lifetime, I choose you.",
+      "When you’re tired, I’ll carry your heart. When you’re scared, I’ll be your home.",
+      "Close your eyes and feel me there… I’m not leaving.",
+    ];
+
+    let idx=0;
+    function showSlide(i){
+      card.classList.remove('show');
+      setTimeout(()=>{ card.textContent=slides[i]; card.classList.add('show'); progress.textContent=`${i+1} / ${slides.length}`; }, 120);
+      // Mood shifts
+      if(i>=10 && i<15) body.className='mood-warm';
+      if(i>=15 && i<20) body.className='mood-ember';
+      if(i>=20) body.className='mood-gold';
+    }
+
+    function openDeck(){
+      deck.style.opacity=1; deck.style.pointerEvents='auto';
+      showSlide(0);
+    }
+
+    prevBtn.addEventListener('click', ()=>{ if(idx>0){ idx--; showSlide(idx);} });
+    nextBtn.addEventListener('click', ()=>{
+      if(idx<slides.length-1){ idx++; showSlide(idx);} else { // finale
+        deck.style.opacity=0; deck.style.pointerEvents='none';
+        setTimeout(()=>{ finalScene.style.opacity=1; burst(380); }, 400);
+      }
+    });
+
+    // Keyboard support
+    addEventListener('keydown', e=>{ if(deck.style.pointerEvents==='auto'){ if(e.key==='ArrowRight') nextBtn.click(); if(e.key==='ArrowLeft') prevBtn.click(); }});
+
+    // ===== Mic blow detection + tap fallback =====
+    function extinguish(){
+      document.querySelectorAll('.flame').forEach(f=> f.style.display='none');
+      document.querySelectorAll('.smoke').forEach(s=> s.classList.add('show'));
+    }
+
+    function startExperience(){
+      if(cakeScene.style.display==='none') return;
+      extinguish(); burst();
+      setTimeout(()=>{ cakeScene.style.display='none'; openDeck(); }, 1100);
+      music.volume=1; music.play().catch(()=>{});
+    }
+
+    async function initMic(){
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        const ctx=new (window.AudioContext||window.webkitAudioContext)();
+        const src=ctx.createMediaStreamSource(stream);
+        const analyser=ctx.createAnalyser(); analyser.fftSize=1024; src.connect(analyser);
+        const data=new Uint8Array(analyser.fftSize);
+        (function listen(){
+          analyser.getByteTimeDomainData(data);
+          const vol=data.reduce((a,v)=>a+Math.abs(v-128),0)/data.length;
+          if(vol>18){ startExperience(); } else { requestAnimationFrame(listen); }
+        })();
+      }catch(e){ /* mic blocked, rely on tap/start */ }
+    }
+
+    cakeScene.addEventListener('click', startExperience);
+    startBtn.addEventListener('click', startExperience);
+    initMic();
+  </script>
+</body>
+</html>
